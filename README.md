@@ -33,6 +33,68 @@ separada en categorías **Hombre** y **Mujer** con subcategorías por tipo de ac
 - **Frontend:** Bootstrap 5, plantilla Start Bootstrap "Agency" adaptada
 - **Entorno de desarrollo:** Visual Studio Code
 
+## Procedimiento de desarrollo
+ 
+El proyecto se desarrolló siguiendo estas etapas:
+ 
+**1. Análisis de requerimientos**
+Se partió de los 10 requerimientos funcionales entregados por el docente (registro de
+ventas, mantenimiento de clientes/productos/proveedores, categorización, control de
+stock, listados y consultas) y del diseño de base de datos base (tablas Clientes,
+Facturas, DetalleFactura, Productos, Proveedores, Categorias, Usuarios, CondicionVenta).
+ 
+**2. Adaptación del dominio al caso de negocio**
+Se decidió aplicar estos requerimientos a una tienda de accesorios, separada en dos
+categorías raíz (Hombre / Mujer) con subcategorías por tipo de accesorio (relojes,
+aretes, collares, bolsos, etc.). Para esto se modificó la tabla `Categorias` original
+(de un solo nivel) agregándole una columna `idcategoriapadre`, convirtiéndola en una
+estructura jerárquica de dos niveles sin romper ninguno de los requerimientos pedidos.
+ 
+**3. Diseño e implementación de la base de datos**
+Se escribió el script `db/tienda_accesorios.sql` con las 8 tablas, sus relaciones
+(claves foráneas) y datos de prueba (10 clientes, 10 productos, 10 proveedores,
+categorías jerárquicas, condiciones de venta y usuarios), para importar en MySQL
+mediante phpMyAdmin (XAMPP).
+ 
+**4. Definición de la arquitectura del proyecto**
+Se organizó el backend en PHP plano (sin framework) en carpetas por módulo,
+replicando la estructura del "Menú de Opciones" pedido por el docente
+(Archivos, Procesos, Consultas, Herramientas), con una capa de conexión centralizada
+(`config/conexion.php` vía PDO) y componentes reutilizables (`includes/header.php`,
+`navbar.php`, `footer.php`).
+ 
+**5. Desarrollo de los módulos CRUD**
+Se construyeron los mantenimientos de Categorías, Productos, Proveedores, Clientes y
+Usuarios (listar / agregar / editar / eliminar), validando en cada eliminación que no
+existan registros dependientes (por ejemplo, no se puede borrar una categoría con
+subcategorías o productos asociados).
+ 
+**6. Proceso de ventas**
+Se implementó `ventas/registrar.php`: un formulario con detalle dinámico (varios
+productos por venta) que calcula el valor de venta e IGV, y registra la factura y su
+detalle dentro de una transacción SQL (`beginTransaction` / `commit` / `rollBack`),
+descontando el stock de forma segura para evitar inconsistencias si falla algún ítem.
+ 
+**7. Autenticación**
+Se agregó `auth/login.php` y `logout.php` con sesiones PHP y contraseñas hasheadas
+(`password_hash` / `password_verify`), protegiendo todas las páginas internas mediante
+una verificación de sesión centralizada en `includes/header.php`.
+ 
+**8. Consultas y reportes**
+Se desarrollaron las 6 consultas pedidas: stock de productos, ventas por día, ventas
+entre fechas, ventas por cliente, ventas por producto y ranking de ventas por importe.
+ 
+**9. Diseño visual**
+Se adaptó la plantilla Bootstrap "Agency" (proporcionada como referencia de diseño)
+al sistema: navbar oscuro con menús desplegables, pantalla de login tipo "masthead"
+con imagen de fondo, y un dashboard con indicadores clave (productos activos, clientes,
+stock crítico, ventas del día).
+ 
+**10. Documentación y control de versiones**
+Se documentó el código con comentarios explicativos en los archivos con lógica propia
+(transacción de ventas, jerarquía de categorías, autenticación), se redactó este
+README y se publicó el proyecto en un repositorio público de GitHub.
+
 ## Estructura del proyecto
 
 ```
